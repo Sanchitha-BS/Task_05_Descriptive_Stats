@@ -27,4 +27,3 @@ Both models were given the metric definitions file alongside the dataset before 
 
 **Result: 5/6 model responses correct across the three questions. ChatGPT's failure on Q4 is the most significant finding of Phase B — it did not fail on a factual lookup, but appears to have defaulted back to its most recent answer (the Guzik/Lahah comparison) rather than engaging with the new constraint in the question. Its earlier, correct answer to Q2 (offense is the weaker unit) was not carried through into a correct action in Q4.**
 
-**Simulation-verified insight:** Guzik is already the maximum scorer under min-max normalization, so any further improvement to her stat cannot raise — and in this case lowers — the team offense average. This makes ChatGPT's implicit reasoning (that the top performer is always the right development target) verifiably incorrect under the formula it was given, not just a weaker stylistic choice.
