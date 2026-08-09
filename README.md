@@ -5,7 +5,7 @@ judgment-oriented questions about the 2026 Syracuse University Women's Lacrosse 
 statistics.
 
 Python was used to calculate verified ground-truth results. The same questions were then
-put to two different LLMs — ChatGPT and Gemini — and their answers were checked against
+put to two different LLMs, ChatGPT and Gemini, and their answers were checked against
 the Python results.
 
 ## Dataset
@@ -14,7 +14,8 @@ The project uses publicly available 2026 Syracuse University women's lacrosse st
 
 Source: https://cuse.com/sports/womens-lacrosse/stats/2026
 
-The original dataset is not included in this repository. Download the data from the source page and save it locally as: su_wlax_2026_player_stats_exact_headers.csv
+The original dataset is not included in this repository. Download the data from the
+source page and save it locally as: `su_wlax_2026_player_stats_exact_headers.csv`
 
 ## Phase A: Ground Truth and Baseline LLM Evaluation
 
@@ -30,11 +31,11 @@ The Python ground truth showed the team totaled 287 points and 87 combined cards
 44.6%.
 
 Both models answered four of the five questions correctly, including the games-played
-lookup, the team point total, the points-per-game leader, and the card total — all
-matched the Python output exactly. The fifth question exposed a real weakness in
+lookup, the team point total, the points-per-game leader, and the card total, all of
+which matched the Python output exactly. The fifth question exposed a real weakness in
 ChatGPT: asked for the best shooting percentage among players with at least 20 shots,
 it answered Mackenzie Rich at 88.1%. That number is real, but it belongs to a different
-column — Rich's shots-on-goal rate (`sog%`), not her shooting percentage (`sh%`, actually
+column, Rich's shots-on-goal rate (`sog%`), not her shooting percentage (`sh%`, actually
 40.5%). The model picked the more impressive-looking of two similarly named percentage
 columns and reported it with the same confidence as its correct answers, with no hedge
 or indication anything was off. Gemini answered the same question correctly. This was
@@ -53,8 +54,8 @@ The Game Changer Score combines each eligible player's (minimum 10 games played)
 per-game rates for goals, assists, ground balls, caused turnovers, and draw controls,
 each min-max normalized and weighted 30/20/20/15/15. The Offense/Defense Balance score
 compares the team's average normalized points-per-game against its average normalized
-defensive-activity rate (ground balls + caused turnovers + draw controls per game), to
-identify which unit is comparatively weaker.
+defensive-activity rate (ground balls plus caused turnovers plus draw controls per
+game), to identify which unit is comparatively weaker.
 
 My independent Python calculation identified Molly Guzik as the top Game Changer at
 0.577, well ahead of Caroline Trinkaus (0.372) and Izzy Lahah (0.361), and found the
@@ -70,19 +71,28 @@ named a specific stat, effectively not answering what was asked.
 I validated both models' implied recommendations with a simulation: increasing each
 eligible player's points-per-game by a fixed amount, one player at a time, and
 recomputing the team offense average. The simulation showed that improving Guzik's
-scoring — already the team's maximum under min-max normalization — actually lowers the
+scoring, already the team's maximum under min-max normalization, actually lowers the
 team offense average, while improving any non-maximum player, Muchnick included, raises
-it. ChatGPT's implicit recommendation (develop the top scorer further) is therefore not
-just a weaker answer, it is directly contradicted by the formula it was given. Gemini's
-pick survives this validation, though the simulation also shows Muchnick ties with
-several other mid-tier players for the same lift, so her specific selection over the
-others reflects Gemini's own narrative reasoning rather than something the formula alone
-singles out.
+it. ChatGPT's original recommendation (develop the top scorer further) was therefore not
+just a weaker answer, it was directly contradicted by the formula it was given.
+
+I then re-ran the same question on ChatGPT with a refined prompt that pointed it to the
+correct formula (Offense/Defense Balance rather than Game Changer Score) and asked it to
+show the calculation behind its answer, without revealing the correct outcome. This
+refined prompt fully corrected the failure: ChatGPT correctly identified that any
+eligible player except Guzik ties for the largest improvement to the team offense
+average, and explained why Guzik's improvement does not help, since she is already the
+normalization maximum. It made one minor error, using 13 eligible players instead of the
+correct 18, which changed the exact size of the improvement but not the direction or
+conclusion. This refined answer was, in fact, more mathematically transparent than
+Gemini's original response, since it explicitly surfaced and explained the tie between
+non-max players rather than picking one player without acknowledging that the formula
+does not distinguish between them.
 
 ## Overall Reflection
 
 Across both phases, direct lookups and simple aggregations over the small, fully
-provided dataset were answered reliably by both models — 8 of 9 such questions were
+provided dataset were answered reliably by both models: 8 of 9 such questions were
 correct, with the one clean miss (ChatGPT's `sh%`/`sog%` confusion) delivered with no
 less confidence than a right answer. Reliability dropped noticeably once a question
 required combining an already-established fact with a new constraint: ChatGPT had
@@ -91,11 +101,15 @@ carry that fact forward when asked to act on it, defaulting instead to a previou
 comparison rather than engaging with the new question.
 
 Based on this experiment, I would trust an LLM with direct factual retrieval and with
-applying an explicitly defined formula to a small dataset — both models matched Python
+applying an explicitly defined formula to a small dataset, both models matched Python
 ground truth exactly whenever the question mapped onto a single, well-specified
 computation. I would not trust a model's synthesis or advisory reasoning without
 independent validation: the strongest and most convincing-sounding recommendation in
-this project (ChatGPT's suggestion to further develop the team's top scorer) turned out
-to be verifiably wrong once checked by simulation against the same formula it claimed
-to be using. Confidence in tone was not a reliable signal of correctness in either
-phase.
+this project (ChatGPT's original suggestion to further develop the team's top scorer)
+turned out to be verifiably wrong once checked by simulation against the same formula it
+claimed to be using. Confidence in tone was not a reliable signal of correctness in
+either phase. At the same time, the project showed that this kind of failure is not
+necessarily permanent: a modest prompt refinement, pointing the model to the correct
+formula and requiring it to show its work rather than just state a conclusion, was
+enough to turn a wrong, confidently stated answer into a correct and well-explained one
+on the very next attempt.
